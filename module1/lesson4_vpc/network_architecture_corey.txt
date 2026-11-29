@@ -1,0 +1,37 @@
+Region = us-east-1
+
+Main Network:  10.169.0.0/16
+
+Public
+A.  10.169.1.0/24     
+B.  10.169.2.0/24
+C.  10.169.3.0/24
+
+Private 1
+A.  10.169.11.0/24
+B.  10.169.12.0/24
+C.  10.169.13.0/24
+
+Private 2
+A.  10.169.21.0/24
+B.  10.169.22.0/24
+C.  10.169.23.0/24
+
+What we are doing is building the network infrastructure for our EC2s. These ranges are all within the same VPC and allows for interconnectability between devices.
+
+The second octect was derived from the formula "1 + birth year". 
+ 
+This consists of a public network and two private networks:
+- The public network is open to internet traffic.
+- The private networks are only for internal use.
+
+There is an A, B, and C for different Availability Zones within the East region of AWS, which provide redundancy within the VPC. This is providing the groundwork for later use of subnets.
+All of the public IPs in subnet A will begin with 10.169.1.x. That "1" in the third octect shows it belongs to Availability Zone (AZ) A.
+To take that a step further, looking at the third octect, "2" means it belongs in AZ B, and "3" belongs in AZ C.
+This same pattern is replicated in similar pattern in the private subnets too.
+
+Each network has a subnet mask which limits the scope of IPs available in the network. 
+Having a subnet of /24 is most common for smaller networks.
+A network mask of /16 provides for more nodes on a single network.
+
+It was designed with way to provide easier and consistent identifcation of the network in question as things arise in the future.
