@@ -1,0 +1,48 @@
+Practice before opening the AWS Console
+
+Questions:
+1. Convert 21 and 23 to binary.
+
+21 = 00010101
+23 = 00010111
+
+2. Identify the tier and AZ for 10.20.12.50.
+
+tier = Private
+AZ = B
+
+3. Calculate the mask, total addresses and AWS assignable addresses for /26.
+
+255                     . 255                     . 255                     . 128 64 0  0  0  0  0  0 = 192
+1  2  3  4  5  6  7  8  . 9  10 11 12 13 14 15 16 . 17 18 19 20 21 22 23 24 . 25  26 27 28 29 30 31 32
+1 |1 |1 |1 |1 |1 |1 |1 |.|1 |1 |1 |1 |1 |1 |1 |1 |.|1 |1 |1 |1 |1 |1 |1 |1 |.|1  |1 |0 |0 |0 |0 |0 |0
+
+mask = 255.255.255.192  
+total addresses = 64
+AWS assignable addresses = 59 (= 64 - 5)
+
+4. Does 10.20.13.0/24 overlap 10.20.0.0/20?
+
+10.20.0.0/20 = 10.20.11110000.0/20 = 10.20.1.0/24 thru 10.20.15.255/24
+
+   11111111
+  -11110000
+  =00001111 --> 0 0 0 0 8 4 2 1 = 15
+
+The answer is yes 10.20.13.0/24 is within 10.20.0.0/20.
+
+5. Is 172.31.255.254 RFC 1918?  Yes, 172.16.0.0 - 172.31.255.255
+What about 172.32.0.1?  No, it falls outside of that range.
+
+6. Why can an EC2 instance in a public subnet connect to a private Aurora instance without a NAT gateway?
+
+The public subnet address can connect to a private subnet address as long as both are in the same VPC. AWS will automatically do this.
+
+7. Divide 10.20.50.0/24 into four /26 networks.
+
+borrow 2 bits from /24 to get /26 = 1**1**000000 --> 64
+
+First subnet = 10.20.50.0/26 = 10.20.50.1 - 10.20.50.62; 10.20.50.64 is a broadcast address and unusable
+Second subnet = 10.20.50.64/26 = 10.20.50.65 - 10.20.50.126; 10.20.50.127 is a broadcast address and unusable
+Third subnet = 10.20.50.128/27 = 10.20.50.129 - 10.20.50.190; 10.20.50.191 is a broadcast address and unusable
+Forth subnet = 10.20.50.192/26 = 10.20.50.193 - 10.20.50.254; 10.20.50.255 is a broadcast address and unusable 
