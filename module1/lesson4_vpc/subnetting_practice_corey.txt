@@ -134,6 +134,8 @@ subnet of /23 means a block size of 2 (256-254)
 
 > Does any of the valid ranges overlap?  Yes - b is overlapped by a.
 
+> Fixed:  I missed c originally, but now I understand the mechanics a little better.
+
 
 A team needs a subnet with at least 500 usable addresses in AWS. What is the smallest subnet (largest prefix number) that works? Show why one size smaller doesn't.
 💡 Hint: AWS takes 5 addresses from every subnet, so you need 500 + 5 total. Subnet sizes are powers of 2 (256, 512, 1024…). Find the smallest one that's big enough, then turn it into a prefix: /32 − (number of host bits).
@@ -186,22 +188,48 @@ no bits need to be borrowed
 
 256 - 255 = 1 = block size      
 
-> Given 10.50.0.0/16, create 6 subnets with 1000 hosts
+Given 10.50.0.0/16, create 6 subnets with 1000 hosts
 
-> 6 private subnets:
-> 10.50.0.0/22
-> 10.50.4.0/22
-> 10.50.8.0/22
-> 10.50.12.0/22
-> 10.50.16.0/22
-> 10.50.20.0/22
+6 private subnets:
+10.50.0.0/22
+10.50.4.0/22
+10.50.8.0/22
+10.50.12.0/22
+10.50.16.0/22
+10.50.20.0/22
 
-> Break down the next range, 10.50.24.0/22 to create three networks with at least 200 hosts, so as not to overlap with the above addresses.
+Break down the next range, 10.50.24.0/22 to create three networks with at least 200 hosts, so as not to overlap with the above addresses.
 
-> 3 public subnets:
-> 10.50.24.0/24
-> 10.50.25.0/24
-> 10.50.26.0/24
+3 public subnets:
+10.50.24.0/24
+10.50.25.0/24
+10.50.26.0/24
+
+### After Claude pointed out a better solution ###
+
+break 10.50.0.0/16 into three networks:
+- I know I have to accommodate at least (2 x 1000) + 200 = 2200 addresses per AZ 
+- so to subnet I'll need at least 6800 addresses --> /19 will accommodate that
+- /19 = 224 --> 256 - 224 = 32 = block size for each AZ - 10.50.0.0/19, 10.50.32.0/19, 10.50.64.0/19
+- the block size of 4 still applies within the AZ for the 1000 host networks and block size of 1 for the 200 host networks
+
+> AZ A  (10.50.0.0/19)
+> 10.50.0.0/22  Private
+> 10.50.4.0/22  Private
+> 10.50.8.0/22  Public
+
+> AZ B  (10.50.32.0/19)
+> 10.50.32.0/22  Private
+> 10.50.36.0/22  Private
+> 10.50.40.0/24  Public
+
+> AZ C  (10.50.64.0/19)
+> 10.50.64.0/22  Private
+> 10.50.68.0/22  Private
+> 10.50.72.0/24  Public
+
+> Fixed:  I was not using 4 as the block size when mapping out the private subnets (not paying attention to the hint). I had to go through the math again to correct things.
+> Fixed2: Then I was not taking the different AZ into account so I redid the zones so the AZ will only have one zone of addresses.
 
 
 Which way does the packet go? A subnet's route table has three routes (below). For each destination, which route is used: a) 10.20.22.81, b) 10.30.4.4, c) 8.8.8.8, d) 10.99.0.5? Then answer: 0.0.0.0/0 matches every address, so why doesn't 10.20.22.81 go to the Internet Gateway? And what really happens to the packet in d)? 
@@ -233,9 +261,11 @@ b)  10.8.0.0/16        00001010.0000 1000.00000000.00000000
                       |  <--network-->   | <--- host --->  |                
 c)  10.15.0.0/16       00001010.0000 1111.00000000.00000000
 
-                      |  <--network-->   | <--- host --->  |                
-d)  10.16.0.0/16       00001010.0001 0000.00000000.00000000
+                      |<--network-->|   <--- host --->     |                
+d)  10.16.0.0/12       00001010.0001 0000.00000000.00000000
 
+> only a) is safe does not overlap with 10.0.0.0/12 --> the first four bits in the second octet do not overlap, therefore on different networks
+> b) and c) are not safe, there is overlap with the 10.0.0.0/12 network --> the first 4 bits of the second octet match with 10.0.0.0/12
+> d) is not safe because it conflicts with the 10.20.0.0/16 network --> the first four bits of the second octet is the same for each network so they overlap so this cannot be used either - none of these four subnets can overlap for a successful network.
 
-> b and c are not safe, there is overlap with the 10.0.0.0/12 network
-> a and d are safe, do not overlap the 10.0.0.0/12 network
+> Fixed - I wrote down the question wrong with /16 in d) instead of /12. I checked my work with Claude and it pointed out another discrepancy. I was only comparing the answers to the 10.0.0.0/12, not to each other. 
