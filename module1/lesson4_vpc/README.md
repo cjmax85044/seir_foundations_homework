@@ -18,5 +18,5 @@ This document will show the IP information of different instances placed in diff
 [x] Read Bahga section 2.6
 [x] Read all of Theo's RFC 1918, Private IPv4 and Subnetting
 [x] Watch Maarek SAA Section 27 and complete section quiz
-[] Watch Subnet Mask - Explained (PowerCert)
-[] Watch Professor Messer Network+ section 1.6 and 1.7
+[x] Watch Subnet Mask - Explained (PowerCert)
+[x] Watch Professor Messer Network+ section 1.6 and 1.7
