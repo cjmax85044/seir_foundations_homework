@@ -205,7 +205,7 @@ Break down the next range, 10.50.24.0/22 to create three networks with at least 
 10.50.25.0/24
 10.50.26.0/24
 
-### After Claude pointed out a better solution ###
+### After Claude pointed out the above solution works, but there is a better solution. ###
 
 break 10.50.0.0/16 into three networks:
 - I know I have to accommodate at least (2 x 1000) + 200 = 2200 addresses per AZ 
@@ -216,7 +216,7 @@ break 10.50.0.0/16 into three networks:
 > AZ A  (10.50.0.0/19)
 > 10.50.0.0/22  Private
 > 10.50.4.0/22  Private
-> 10.50.8.0/22  Public
+> 10.50.8.0/24  Public
 
 > AZ B  (10.50.32.0/19)
 > 10.50.32.0/22  Private
@@ -264,7 +264,7 @@ c)  10.15.0.0/16       00001010.0000 1111.00000000.00000000
                       |<--network-->|   <--- host --->     |                
 d)  10.16.0.0/12       00001010.0001 0000.00000000.00000000
 
-> only a) is safe does not overlap with 10.0.0.0/12 --> the first four bits in the second octet do not overlap, therefore on different networks
+> only a) is safe, does not overlap with 10.0.0.0/12 --> the first four bits in the second octet do not overlap, therefore on different networks
 > b) and c) are not safe, there is overlap with the 10.0.0.0/12 network --> the first 4 bits of the second octet match with 10.0.0.0/12
 > d) is not safe because it conflicts with the 10.20.0.0/16 network --> the first four bits of the second octet is the same for each network so they overlap so this cannot be used either - none of these four subnets can overlap for a successful network.
 
